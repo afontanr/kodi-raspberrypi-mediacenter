@@ -11,7 +11,7 @@ set -eu
 
 AUTOSTART=/storage/.config/autostart.sh
 
-DIRS="config/qbittorrent config/jackett config/sonarr config/radarr config/lidarr
+DIRS="config/qbittorrent config/jackett config/sonarr config/radarr config/bazarr config/lidarr
 config/navidrome config/slskd docker/config/jellyfin docker/config/wg-easy
 config/personal-library config/caddy/data config/caddy/config
 downloads/movies-radarr downloads/tv-sonarr downloads/music-lidarr downloads/incomplete
