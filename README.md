@@ -873,11 +873,11 @@ The default profile is assigned when Bazarr imports an item, so if you created i
 
 A video with an embedded Spanish track counts as already subtitled, so Bazarr does not download anything for it.
 
-### 6. Optional: Lower the Minimum Score for Episodes
+### 6. Keep the Minimum Score for Episodes at 90
 
-If Bazarr finds subtitles in a manual search but does not download them, they are probably below the minimum score. Subtitles that match the episode but do not say which release they were made for score 86, just under the default of 90. This is common in older shows.
+Subtitles that do not say which release they were made for score 86, just under the default minimum of 90 (**Settings** > **Subtitles** > **Search** > **Minimum Score For Episodes**). It is tempting to lower it for older shows, but the results are unreliable: with `85`, CSI got two subtitles from a different show (CSI: NY) and others that drifted several seconds out of sync.
 
-Go to **Settings** > **Subtitles** > **Search** and set **Minimum Score For Episodes** to `85`. It applies to every show, and some of these subtitles may be out of sync with your video.
+For the episodes left without subtitles, use the manual search in Bazarr and check the result.
 
 ---
 
