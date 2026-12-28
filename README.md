@@ -841,21 +841,21 @@ Do this once Sonarr and Radarr are working. The example downloads Spanish (Spain
 ### 1. Protect the Web UI
 
 1. Open `http://<your-pi-ip>:6767`.
-2. Go to **Settings** > **General** > **Security**, choose **Form** authentication, set a username and password, and save.
+2. Go to **Settings** > **Application** > **General**. Under **Security**, set **Authentication** to **Form**, enter a username and password, and click **Save**.
 
 ### 2. Create the Language Profile
 
-1. Go to **Settings** > **Languages** and add **Spanish** and **Spanish (Latino)** to the languages filter.
-2. Create a profile with **Spanish** first and **Spanish (Latino)** second, and set the **cutoff** to **Spanish**. If only the Latino version is available, Bazarr downloads it and keeps looking for the Spanish one. Without a cutoff it always tries to download both.
-3. Set the profile as the default for new series and movies, and save.
+1. Go to **Settings** > **Languages** > **Profiles** and add **Spanish** and **Spanish (Latino)** to the **Languages Filter**.
+2. Create a profile with **Spanish** first and **Spanish (Latino)** second. In **When should Bazarr stop searching?**, choose **When Spanish is found**. If only the Latino version is available, Bazarr downloads it and keeps looking for the Spanish one. With **Keep searching for all unmet requirements** it always tries to download both.
+3. On the same page, set the profile as the default for new series and movies, and save.
 
 ### 3. Add Subtitle Providers
 
-Go to **Settings** > **Providers** and add:
+Go to **Settings** > **Providers** > **Subtitles** and add:
 
 | Provider | Covers | Needs |
 |---|---|---|
-| OpenSubtitles.com | TV shows and movies | Username (not your email) and password |
+| OpenSubtitles.com | TV shows and movies | Username (not your email) and password. An opensubtitles.org account does not work: import it into the .com site first |
 | SubDL | TV shows and movies | Free API key |
 | subsource.net | TV shows and movies | API key from your profile page |
 
@@ -863,8 +863,8 @@ Go to **Settings** > **Providers** and add:
 
 ### 4. Connect Sonarr and Radarr
 
-1. In **Settings** > **Sonarr**, enable it and set the address to `sonarr`, the port to `8989` and the API key from Sonarr's **Settings** > **General**.
-2. In **Settings** > **Radarr**, do the same with `radarr`, port `7878` and Radarr's API key.
+1. In **Settings** > **Library** > **Sonarr**, enable it and set the address to `sonarr`, the port to `8989` and the API key from Sonarr's **Settings** > **General**.
+2. In **Settings** > **Library** > **Radarr**, do the same with `radarr`, port `7878` and Radarr's API key.
 3. Leave the path mappings empty.
 
 ### 5. Check the Profile on Your Library
@@ -872,6 +872,12 @@ Go to **Settings** > **Providers** and add:
 The default profile is assigned when Bazarr imports an item, so if you created it before connecting Sonarr and Radarr your whole library already has it. Otherwise, in **Series** and in **Movies**, use the mass edit option to assign the profile to everything you already have. The first search can hit the providers' daily download limits; Bazarr continues in the following searches.
 
 A video with an embedded Spanish track counts as already subtitled, so Bazarr does not download anything for it.
+
+### 6. Optional: Lower the Minimum Score for Episodes
+
+If Bazarr finds subtitles in a manual search but does not download them, they are probably below the minimum score. Subtitles that match the episode but do not say which release they were made for score 86, just under the default of 90. This is common in older shows.
+
+Go to **Settings** > **Subtitles** > **Search** and set **Minimum Score For Episodes** to `85`. It applies to every show, and some of these subtitles may be out of sync with your video.
 
 ---
 
