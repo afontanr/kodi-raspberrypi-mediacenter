@@ -274,6 +274,44 @@ Now that Docker is installed and verified, you can proceed to set up your contai
 
 ---
 
+## Automated Setup with Scripts (Optional)
+
+The `scripts/` folder automates everything in the next sections and in the WireGuard/DuckDNS section. You can run it, follow the manual steps below, or mix the two. The scripts use plain POSIX `sh`, so they run on LibreELEC as they are, and you can re-run them safely: anything that already exists is skipped.
+
+1. **Copy the repository to the Pi** (LibreELEC has no `git`), for example from your computer:
+   ```bash
+   scp -r kodi-raspberrypi-mediacenter root@<your-pi-ip>:/storage/
+   ```
+2. **Create your config** on the Pi and fill it in (disk device, DuckDNS token, WireGuard host, Soulseek credentials):
+   ```bash
+   cd /storage/kodi-raspberrypi-mediacenter
+   cp mediacenter.env.example mediacenter.env
+   nano mediacenter.env
+   ```
+   `mediacenter.env` is gitignored. If a service is missing a value it needs, the script skips it and prints a warning.
+3. **Start the infrastructure:**
+   ```bash
+   ./scripts/start.sh                 # everything
+   ./scripts/start.sh sonarr radarr   # only these containers
+   ```
+   The script mounts the disk, creates the directories and permissions, adds the mount and `sysctl` lines to `autostart.sh`, writes `slskd.yml` (it never overwrites an existing one), creates `media-network`, and then creates or starts each container. The host setup steps run every time, even when you name specific containers.
+4. **Update images:**
+   ```bash
+   ./scripts/update.sh                # every service
+   ./scripts/update.sh jellyfin       # only this one
+   ```
+   The script pulls each image and recreates only the containers whose image changed. Your configuration is kept because it lives in the mounted volumes.
+
+### Personal library (`library` + `caddy`)
+
+`library` runs [personal-library](https://github.com/afontanr/personal-library), a book catalogue with a barcode scanner. Its image is not on any registry: build it on your computer and load it into the Pi with that repo's `scripts/deploy-pi.sh root@<your-pi-ip>`. Until the image is loaded, `start.sh` skips `library` with a warning. `update.sh library` does not pull anything; it only recreates the container when the loaded image is newer. The database lives in `$BASE_DIR/config/personal-library`. `start.sh` refuses to create the container if `$BASE_DIR` is not mounted, so the app never starts with an empty collection on the SD card.
+
+`library` publishes no port. `caddy` serves it over HTTPS on port `8443`, which the camera scanner needs, using its own certificate authority (`tls internal`). Set `PUBLIC_HOSTS` in `mediacenter.env` to every address you reach the Pi by, usually its LAN IP and `10.8.0.1` for WireGuard. `start.sh` regenerates `config/caddy/Caddyfile` from it and restarts Caddy if it changed. Install `$BASE_DIR/config/caddy/data/caddy/pki/authorities/local/root.crt` once on each phone (on iOS, also enable it in *Settings → General → About → Certificate Trust Settings*).
+
+You still need to do the per-application configuration (web UI passwords, indexers, root folders) by hand, as described in [Configuring initial Setup](#configuring-initial-setup).
+
+---
+
 ## Setting Up and Running Docker Containers  
 
 Now that Docker is installed, we can set up the containers needed for our media center. We will create a Docker network for better container communication and then deploy the following containers:  
@@ -986,7 +1024,7 @@ For convenience:
 
 ### 2. Updating Docker Containers
 
-Container images don't update themselves. To pull the latest image and recreate a container:
+Container images don't update themselves. The easiest way to update them is `./scripts/update.sh` (see [Automated Setup with Scripts](#automated-setup-with-scripts-optional)). To do it by hand, pull the latest image and recreate the container:
 
 ```bash
 docker pull linuxserver/qbittorrent && docker stop qbittorrent && docker rm qbittorrent && docker run -d \
