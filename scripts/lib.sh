@@ -5,7 +5,7 @@ REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
 ENV_FILE=${MEDIACENTER_ENV:-$REPO_DIR/mediacenter.env}
 NETWORK=media-network
 
-ALL_SERVICES="qbittorrent jackett sonarr radarr lidarr navidrome jellyfin slskd duckdns wireguard library caddy"
+ALL_SERVICES="qbittorrent jackett sonarr radarr bazarr lidarr navidrome jellyfin slskd duckdns wireguard library caddy"
 
 # Images built elsewhere and loaded with `docker load` (never pulled).
 LOCAL_IMAGE_SERVICES="library"
@@ -87,6 +87,7 @@ service_image() {
         jackett)     echo linuxserver/jackett ;;
         sonarr)      echo linuxserver/sonarr ;;
         radarr)      echo linuxserver/radarr ;;
+        bazarr)      echo linuxserver/bazarr ;;
         lidarr)      echo linuxserver/lidarr:nightly ;;
         navidrome)   echo deluan/navidrome ;;
         jellyfin)    echo linuxserver/jellyfin ;;
@@ -170,6 +171,21 @@ run_radarr() {
       -e PUID="$PUID" -e PGID="$PGID" \
       --restart unless-stopped \
       "$(service_image radarr)"
+}
+
+# Mounts the media folders at the same paths as sonarr and radarr, so the paths
+# they report are valid here too. Subtitles are written next to each video.
+run_bazarr() {
+    docker run -d \
+      --name bazarr \
+      --network "$NETWORK" \
+      -p 6767:6767 \
+      -v "$BASE_DIR/config/bazarr:/config" \
+      -v "$BASE_DIR/media/tv:/tv" \
+      -v "$BASE_DIR/media/movies:/movies" \
+      -e PUID="$PUID" -e PGID="$PGID" \
+      --restart unless-stopped \
+      "$(service_image bazarr)"
 }
 
 run_lidarr() {
